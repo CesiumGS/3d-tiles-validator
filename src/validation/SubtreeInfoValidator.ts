@@ -1,4 +1,4 @@
-import { BinarySubtreeData, defined } from "3d-tiles-tools";
+import { BinarySubtreeData, defined, SubtreeInfo } from "3d-tiles-tools";
 import { defaultValue } from "3d-tiles-tools";
 
 import { ValidationContext } from "./ValidationContext";
@@ -27,18 +27,31 @@ import { ValidationIssues } from "../issues/ValidationIssues";
  * @internal
  */
 export class SubtreeInfoValidator {
-  static async validateSubtreeInfo(
+  /**
+   * Tries to create a 'SubtreeInfo' object from the given binary subtree
+   * data, using the given implicit tiling information.
+   *
+   * If this fails, then a validation error will be added to the given
+   * context, and 'undefined' will be returned.
+   *
+   * @param path - The path for validation issues
+   * @param binarySubtreeData - The binary subtree data
+   * @param implicitTiling - The implicit tiling
+   * @param context - The context for validation issues
+   * @returns The 'SubtreeInfo', or undefined
+   */
+  static createSubtreeInfo(
     path: string,
     binarySubtreeData: BinarySubtreeData,
     implicitTiling: TileImplicitTiling,
     context: ValidationContext
-  ): Promise<boolean> {
-    let optionalSubtreeInfo = undefined;
+  ): SubtreeInfo | undefined {
     try {
-      optionalSubtreeInfo = SubtreeInfos.create(
+      const subtreeInfo = SubtreeInfos.create(
         binarySubtreeData,
         implicitTiling
       );
+      return subtreeInfo;
     } catch (error) {
       if (error instanceof ImplicitTilingError) {
         const message = `Could not read subtree data: ${error.message}`;
@@ -47,14 +60,41 @@ export class SubtreeInfoValidator {
           message
         );
         context.addIssue(issue);
-        return false;
+        return undefined;
       }
       const message = `Internal error while reading subtree data: ${error}`;
       const issue = ValidationIssues.INTERNAL_ERROR(path, message);
       context.addIssue(issue);
+      return undefined;
+    }
+  }
+
+  /**
+   * Perform a validation of the consistency of the availability information
+   * in the given subtree data.
+   *
+   * @param path - The path for validation issues
+   * @param binarySubtreeData - The binary subtree data
+   * @param implicitTiling - The implicit tiling
+   * @param context - The context for validation issues
+   * @returns Whether the subtree info was valid
+   */
+  static async validateSubtreeInfo(
+    path: string,
+    binarySubtreeData: BinarySubtreeData,
+    implicitTiling: TileImplicitTiling,
+    context: ValidationContext
+  ): Promise<boolean> {
+    const subtreeInfo = SubtreeInfoValidator.createSubtreeInfo(
+      path,
+      binarySubtreeData,
+      implicitTiling,
+      context
+    );
+    if (!subtreeInfo) {
+      // Validation issue was already added to the context
       return false;
     }
-    const subtreeInfo = optionalSubtreeInfo;
     const subtree = binarySubtreeData.subtree;
 
     let result = true;

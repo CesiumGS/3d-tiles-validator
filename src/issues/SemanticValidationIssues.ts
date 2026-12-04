@@ -357,6 +357,24 @@ export class SemanticValidationIssues {
   }
 
   /**
+   * Indicates an inconsistency between the metadata and the availability
+   * information in a subtree.
+   *
+   * More specific information about the inconsistency is given
+   * in the error message.
+   *
+   * @param path - The path for the `ValidationIssue`
+   * @param message - The message for the `ValidationIssue`
+   * @returns The `ValidationIssue`
+   */
+  static SUBTREE_METADATA_INCONSISTENT(path: string, message: string) {
+    const type = "SUBTREE_METADATA_INCONSISTENT";
+    const severity = ValidationIssueSeverity.ERROR;
+    const issue = new ValidationIssue(type, path, message, severity);
+    return issue;
+  }
+
+  /**
    * Indicates that a tile transform was invalid.
    *
    * The exact constraints for being 'valid' are not specified.

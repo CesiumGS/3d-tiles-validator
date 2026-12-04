@@ -34,6 +34,7 @@ import { PropertyTablesDefinitionValidator } from "./metadata/PropertyTablesDefi
 import { JsonValidationIssues } from "../issues/JsonValidationIssues";
 import { IoValidationIssues } from "../issues/IoValidationIssue";
 import { StructureValidationIssues } from "../issues/StructureValidationIssues";
+import { SemanticValidationIssues } from "../issues/SemanticValidationIssues";
 
 /**
  * A class for validations related to `subtree` objects that have
@@ -389,19 +390,99 @@ export class SubtreeValidator implements Validator<Buffer> {
 
     // Validate the consistency of the binary availability data
     if (defined(this.implicitTiling)) {
-      const dataIsConsistent = await SubtreeInfoValidator.validateSubtreeInfo(
-        path,
-        binarySubtreeData,
-        this.implicitTiling,
-        context
-      );
-      if (!dataIsConsistent) {
+      const subtreeInfoIsConsistent =
+        await SubtreeInfoValidator.validateSubtreeInfo(
+          path,
+          binarySubtreeData,
+          this.implicitTiling,
+          context
+        );
+      if (!subtreeInfoIsConsistent) {
+        result = false;
+        return result;
+      }
+
+      const propertyTablesAreConsistent =
+        SubtreeValidator.validatePropertyTableConsistency(
+          path,
+          subtree,
+          context
+        );
+      if (!propertyTablesAreConsistent) {
         result = false;
         return result;
       }
     }
-
     return result;
+  }
+
+  /**
+   * Validates that the property tables that are used for the tile- or
+   * content metadata in the given subtree have have enough rows for
+   * the available tiles and contents, respectively.
+   *
+   * This assumes that the basic structural validity of the tile-
+   * and content availability was already validated.
+   *
+   * @param path - The path for `ValidationIssue` instances
+   * @param binarySubtreeData - The `BinarySubtreeData` object
+   * @param context - The `ValidationContext`
+   * @returns Whether the property tables have been consistent
+   */
+  private static validatePropertyTableConsistency(
+    path: string,
+    subtree: Subtree,
+    context: ValidationContext
+  ): boolean {
+    const propertyTables = subtree.propertyTables;
+    if (!defined(propertyTables)) {
+      return true;
+    }
+
+    let result = true;
+
+    // The property table that is referred to with 'tileMetadata'
+    // must have at least as many rows as there are available tiles
+    const tileMetadata = subtree.tileMetadata;
+    if (defined(tileMetadata)) {
+      const propertyTable = propertyTables[tileMetadata];
+      const numAvailable = subtree.tileAvailability.availableCount!;
+      if (numAvailable >= propertyTable.count) {
+        const message =
+          `There are ${numAvailable} tiles available, but the tile metadata refers to ` +
+          `property table ${tileMetadata}, which has only ${propertyTable.count} rows`;
+        const issue = SemanticValidationIssues.SUBTREE_METADATA_INCONSISTENT(
+          path,
+          message
+        );
+        context.addIssue(issue);
+        result = false;
+      }
+    }
+
+    // The property table that is referred to with 'contentMetadata'
+    // must have at least as many rows as there are available contents
+    const contentMetadataArray = subtree.contentMetadata;
+    if (defined(contentMetadataArray)) {
+      for (let i = 0; i < contentMetadataArray.length; i++) {
+        const contentMetadata = contentMetadataArray[i];
+        const propertyTable = propertyTables[contentMetadata];
+        const contentAvailability = subtree.contentAvailability ?? [];
+        const numAvailable = contentAvailability[i].availableCount!;
+        if (numAvailable >= propertyTable.count) {
+          const message =
+            `There are ${numAvailable} contents available for content ${i}, but the content metadata ` +
+            `refers to property table ${contentMetadata}, which has only ${propertyTable.count} rows`;
+          const issue = SemanticValidationIssues.SUBTREE_METADATA_INCONSISTENT(
+            path,
+            message
+          );
+          context.addIssue(issue);
+          result = false;
+        }
+      }
+    }
+    return false;
   }
 
   /**
@@ -840,6 +921,18 @@ export class SubtreeValidator implements Validator<Buffer> {
     return result;
   }
 
+  /**
+   * Validates the binary property tables that are contained in the
+   * given binary subtree data.
+   *
+   * This will simply extract the binary property tables from the given
+   * data, and validate them with the BinaryPropertyTableValidator
+   *
+   * @param path - The path for `ValidationIssue` instances
+   * @param subtree - The binary subtree data
+   * @param context - The `ValidationContext`
+   * @returns Whether the binary property tables have been valid
+   */
   private async validateBinaryPropertyTables(
     path: string,
     binarySubtreeData: BinarySubtreeData,
