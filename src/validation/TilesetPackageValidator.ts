@@ -104,6 +104,7 @@ export class TilesetPackageValidator implements Validator<string> {
         context
       );
       return result;
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
     } catch (error) {
       const message = `Failed to open ${uri}. Input file is invalid.`;
       const issue = IoValidationIssues.IO_ERROR(uri, message);
@@ -250,6 +251,7 @@ export class TilesetPackageValidator implements Validator<string> {
     let tileset = undefined;
     try {
       tileset = JSON.parse(tilesetJsonBuffer.toString());
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
     } catch (error) {
       const message =
         `Could not parse tileset JSON from 'tileset.json' ` +

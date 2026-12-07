@@ -1,0 +1,8 @@
+{
+  "subdivisionScheme" : "QUADTREE",
+  "subtreeLevels" : 2,
+  "availableLevels" : 2,
+  "subtrees" : {
+    "uri" : "subtrees/{level}.{x}.{y}-available-count-propertyTable-count-mismatch.subtree"
+  }
+}
