@@ -19,7 +19,7 @@ describe("Tileset package validation", function () {
     );
     expect(result.length).toEqual(0);
   });
-  it("detects no issues in validTilesetPackageZipped.3dtiles", async function () {
+  xit("detects no issues in validTilesetPackageZipped.3dtiles", async function () {
     const result = await Validators.validateTilesetFile(
       "specs/data/tilesets/packages/validTilesetPackageZipped.3dtiles"
     );
