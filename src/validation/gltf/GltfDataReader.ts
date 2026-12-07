@@ -161,6 +161,7 @@ export class GltfDataReader {
       io.setLogger(new Logger(Verbosity.ERROR));
       const gltfDocument = await io.readBinary(input);
       return gltfDocument;
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
     } catch (error) {
       // This may happen when the glTF is invalid. The exact reason should
       // be reported by the validator. If the validator does not detect
@@ -246,6 +247,7 @@ export class GltfDataReader {
       const jsonDoc = { json, resources } as JSONDocument;
       const gltfDocument = await io.readJSON(jsonDoc);
       return gltfDocument;
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
     } catch (error) {
       // This may happen when the glTF is invalid. The exact reason should
       // be reported by the validator. If the validator does not detect

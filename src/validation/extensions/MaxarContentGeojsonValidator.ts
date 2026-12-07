@@ -276,6 +276,7 @@ export class MaxarContentGeojsonValidator implements Validator<any> {
         }
       }
       return true;
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
     } catch (error) {
       const message = `The property '${name}' must be a valid URI, but is '${uri}'`;
       const issue = JsonValidationIssues.STRING_VALUE_INVALID(path, message);

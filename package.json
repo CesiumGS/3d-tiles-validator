@@ -40,8 +40,8 @@
     "@types/jasmine": "^7.0.0",
     "@types/minimatch": "^5.1.2",
     "@types/node": "^26.6.11",
-    "@typescript-eslint/eslint-plugin": "^5.38.0",
-    "@typescript-eslint/parser": "^5.38.0",
+    "@typescript-eslint/eslint-plugin": "^8.74.0",
+    "@typescript-eslint/parser": "^8.74.0",
     "copyfiles": "^2.4.1",
     "del-cli": "^5.0.0",
     "eslint": "^8.23.1",
@@ -54,7 +54,7 @@
     "nyc": "^15.1.0",
     "prettier": "2.7.1",
     "tsx": "^4.23.15",
-    "typescript": "^7.0.2"
+    "typescript": "~6.0.0"
   },
   "scripts": {
     "about:start": "echo 'Start the validator, as a TypeScript command line application'",
