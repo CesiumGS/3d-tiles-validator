@@ -19,10 +19,15 @@ describe("Tileset package validation", function () {
     );
     expect(result.length).toEqual(0);
   });
-  xit("detects no issues in validTilesetPackageZipped.3dtiles", async function () {
+  it("detects no issues in validTilesetPackageZipped.3dtiles", async function () {
     const result = await Validators.validateTilesetFile(
       "specs/data/tilesets/packages/validTilesetPackageZipped.3dtiles"
     );
+
+    // XXX DEBUG FOR CI!
+    console.warn("DEBUG FOR CI:");
+    console.log(result.serialize());
+
     expect(result.length).toEqual(0);
   });
   it("detects issues in tilesetPackageWithWarnings.3tz", async function () {
