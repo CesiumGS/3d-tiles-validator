@@ -447,7 +447,7 @@ export class SubtreeValidator implements Validator<Buffer> {
     if (defined(tileMetadata)) {
       const propertyTable = propertyTables[tileMetadata];
       const numAvailable = subtree.tileAvailability.availableCount!;
-      if (numAvailable >= propertyTable.count) {
+      if (numAvailable > propertyTable.count) {
         const message =
           `There are ${numAvailable} tiles available, but the tile metadata refers to ` +
           `property table ${tileMetadata}, which has only ${propertyTable.count} rows`;
@@ -469,7 +469,7 @@ export class SubtreeValidator implements Validator<Buffer> {
         const propertyTable = propertyTables[contentMetadata];
         const contentAvailability = subtree.contentAvailability ?? [];
         const numAvailable = contentAvailability[i].availableCount!;
-        if (numAvailable >= propertyTable.count) {
+        if (numAvailable > propertyTable.count) {
           const message =
             `There are ${numAvailable} contents available for content ${i}, but the content metadata ` +
             `refers to property table ${contentMetadata}, which has only ${propertyTable.count} rows`;
@@ -482,7 +482,7 @@ export class SubtreeValidator implements Validator<Buffer> {
         }
       }
     }
-    return false;
+    return result;
   }
 
   /**
