@@ -409,7 +409,7 @@ describe("Subtree validation", function () {
     expect(result.length).toEqual(0);
   });
 
-  fit("detects issues in binarySubtreeCountMismatch", async function () {
+  it("detects issues in binarySubtreeCountMismatch", async function () {
     // A specific regression test for https://github.com/CesiumGS/3d-tiles-validator/issues/365
     const result = await validateSpecSubtreeFileInternal(
       "specs/data/subtrees/metadata/binarySubtreeCountMismatchSchema.json",
