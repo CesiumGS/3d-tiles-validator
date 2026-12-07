@@ -7,6 +7,41 @@ import { ValidatedElement } from "../src/validation/ValidatedElement";
 import { ValidationResult } from "../src/validation/ValidationResult";
 
 /**
+ * Validate the specified subtree file.
+ *
+ * This will read the schema from the given schema file, and the
+ * implicit tiling from the given implicit tiling file.
+ *
+ * @param schemaFileName - The schema file name
+ * @param implicitTilingFileName - The implicit tiling file name
+ * @param subtreeFileName - The subtree file name
+ * @returns A promise to the `ValidationResult`
+ */
+async function validateSpecSubtreeFileInternal(
+  schemaFileName: string,
+  implicitTilingFileName: string,
+  subtreeFileName: string
+): Promise<ValidationResult> {
+  // The schema for the subtrees in the specs directory
+  const specSchema: Schema = await readJsonUnchecked(schemaFileName);
+  const specSchemaState: ValidatedElement<Schema> = {
+    wasPresent: true,
+    validatedElement: specSchema,
+  };
+
+  // The `TileImplicitTiling` object that defines the
+  // structure of subtrees in the specs directory
+  const specImplicitTiling = await readJsonUnchecked(implicitTilingFileName);
+
+  const validationResult = await Validators.validateSubtreeFile(
+    subtreeFileName,
+    specSchemaState,
+    specImplicitTiling
+  );
+  return validationResult;
+}
+
+/**
  * Validate the specified subtree file from the `specs/data/subtrees`
  * directory.
  *
@@ -25,27 +60,11 @@ import { ValidationResult } from "../src/validation/ValidationResult";
 async function validateSpecSubtreeFile(
   fileName: string
 ): Promise<ValidationResult> {
-  // The schema for the subtrees in the specs directory
-  const specSchema: Schema = await readJsonUnchecked(
-    "specs/data/schemas/validSchema.json"
+  return await validateSpecSubtreeFileInternal(
+    "specs/data/schemas/validSchema.json",
+    "specs/data/subtrees/validSubtreeImplicitTiling.json.input",
+    fileName
   );
-  const specSchemaState: ValidatedElement<Schema> = {
-    wasPresent: true,
-    validatedElement: specSchema,
-  };
-
-  // The `TileImplicitTiling` object that defines the
-  // structure of subtrees in the specs directory
-  const specImplicitTiling = await readJsonUnchecked(
-    "specs/data/subtrees/validSubtreeImplicitTiling.json.input"
-  );
-
-  const validationResult = await Validators.validateSubtreeFile(
-    fileName,
-    specSchemaState,
-    specImplicitTiling
-  );
-  return validationResult;
 }
 
 describe("Subtree validation", function () {
@@ -388,5 +407,16 @@ describe("Subtree validation", function () {
       "specs/data/subtrees/validSubtreeNoBuffers.json"
     );
     expect(result.length).toEqual(0);
+  });
+
+  fit("detects issues in binarySubtreeCountMismatch", async function () {
+    // A specific regression test for https://github.com/CesiumGS/3d-tiles-validator/issues/365
+    const result = await validateSpecSubtreeFileInternal(
+      "specs/data/subtrees/metadata/binarySubtreeCountMismatchSchema.json",
+      "specs/data/subtrees/metadata/binarySubtreeCountMismatchImplicitTiling.json.input",
+      "specs/data/subtrees/metadata/binarySubtreeCountMismatch.subtree"
+    );
+    expect(result.length).toEqual(1);
+    expect(result.get(0).type).toEqual("SUBTREE_METADATA_INCONSISTENT");
   });
 });

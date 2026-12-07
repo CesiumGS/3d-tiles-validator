@@ -1,0 +1,20 @@
+{
+  "id" : "EXAMPLE_ID_001",
+  "classes" : {
+    "exampleClassA" : {
+      "properties" : {
+        "examplePropertyA" : {
+          "type" : "SCALAR",
+          "componentType" : "FLOAT32"
+        },
+        "examplePropertyB" : {
+          "type" : "SCALAR",
+          "componentType" : "FLOAT32",
+          "array" : true,
+          "count" : 12,
+          "semantic" : "TILE_BOUNDING_BOX"
+        }
+      }
+    }
+  }
+}
