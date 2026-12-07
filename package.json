@@ -37,8 +37,9 @@
   "devDependencies": {
     "@microsoft/api-documenter": "^7.19.24",
     "@microsoft/api-extractor": "^7.33.6",
-    "@types/jasmine": "^4.0.3",
+    "@types/jasmine": "^7.0.0",
     "@types/minimatch": "^5.1.2",
+    "@types/node": "^26.6.11",
     "@typescript-eslint/eslint-plugin": "^5.38.0",
     "@typescript-eslint/parser": "^5.38.0",
     "copyfiles": "^2.4.1",
@@ -52,8 +53,8 @@
     "mkdirp": "^1.0.4",
     "nyc": "^15.1.0",
     "prettier": "2.7.1",
-    "ts-node": "^10.9.1",
-    "typescript": "^4.8.3"
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
   },
   "scripts": {
     "about:start": "echo 'Start the validator, as a TypeScript command line application'",
@@ -76,7 +77,7 @@
     "start": "npx ts-node src/main.ts",
     "eslint": "eslint \"./**/*.ts\" --cache --max-warnings=0",
     "build": "npx tsc",
-    "test": "ts-node node_modules/jasmine/bin/jasmine --config=specs/jasmine.json",
+    "test": "tsx node_modules/jasmine/bin/jasmine --config=specs/jasmine.json",
     "coverage": "nyc npm run test",
     "prettier-check": "prettier --check \"**/*\"",
     "prettier": "prettier --write \"**/*\"",

@@ -1,24 +1,24 @@
 {
   "compilerOptions": {
+    "target": "es2022",
     "module": "commonjs",
-    "target": "es2021",
-    "outDir": "build",
+    "moduleResolution": "bundler",
+    "lib": ["es2022", "dom"],
+    "rootDir": "./",
+    "outDir": "./build",
+
+    "types": ["node", "jasmine"],
+
     "strict": true,
-    "esModuleInterop": true,
-    "skipLibCheck": true,
-    "forceConsistentCasingInFileNames": true,
-    "moduleResolution": "node",
-        
-    "resolveJsonModule": true,
-    "strictNullChecks": true,
     "noImplicitOverride": true,
+    "esModuleInterop": true,
+    "resolveJsonModule": true,
+    "forceConsistentCasingInFileNames": true,
+    "skipLibCheck": true,
+
     "declaration": true,
-    "declarationMap": true,
-    "lib": [
-      "es2021",
-      "dom"
-    ]
+    "declarationMap": true
   },
-  "include": ["src"],
-  "exclude": ["node_modules"]
+  "include": ["src", "specs"],
+  "exclude": ["node_modules", "build"]
 }
