@@ -151,6 +151,26 @@ export class TilesetValidator implements Validator<Tileset> {
       result = false;
     }
 
+    // The schema of the top-level tileset is stored in the context so
+    // that external tilesets can be checked against it.
+    const rootSchemaState = context.getRootTilesetSchemaState();
+    if (!defined(rootSchemaState)) {
+      context.setRootTilesetSchemaState(schemaState);
+    } else if (
+      schemaState.wasPresent &&
+      defined(schemaState.validatedElement) &&
+      (!rootSchemaState.wasPresent ||
+        defined(rootSchemaState.validatedElement)) &&
+      !TilesetValidator.validateExternalSchemaClasses(
+        path,
+        schemaState.validatedElement,
+        rootSchemaState.validatedElement,
+        context
+      )
+    ) {
+      result = false;
+    }
+
     // Validate the groups.
     const groupsState: ValidatedElement<Group[]> = {
       wasPresent: false,
@@ -277,6 +297,53 @@ export class TilesetValidator implements Validator<Tileset> {
       result = false;
     }
 
+    return result;
+  }
+
+  /**
+   * Validates that all classes defined in the schema of an external
+   * tileset are also defined in the schema of the top-level tileset.
+   *
+   * The 3D Tiles specification requires that any class defined in the
+   * schema of an external tileset is also defined in the top-level
+   * tileset schema.
+   *
+   * @param path - The path for `ValidationIssue` instances
+   * @param externalSchema - The schema of the external tileset
+   * @param rootSchema - The schema of the top-level tileset
+   * @param context - The `ValidationContext`
+   * @returns Whether all external classes are contained in the root schema
+   */
+  private static validateExternalSchemaClasses(
+    path: string,
+    externalSchema: Schema,
+    rootSchema: Schema | undefined,
+    context: ValidationContext
+  ): boolean {
+    const externalClasses: any = externalSchema.classes;
+    if (!defined(externalClasses)) {
+      return true;
+    }
+    const rootClasses: any =
+      defined(rootSchema) && defined(rootSchema.classes)
+        ? rootSchema.classes
+        : {};
+    let result = true;
+    for (const className of Object.keys(externalClasses)) {
+      if (!Object.prototype.hasOwnProperty.call(rootClasses, className)) {
+        const classPath = path + "/schema/classes/" + className;
+        const message =
+          `The schema of the external tileset defines the class ` +
+          `'${className}', but the top-level tileset schema does ` +
+          `not define this class`;
+        const issue = StructureValidationIssues.IDENTIFIER_NOT_FOUND(
+          classPath,
+          message
+        );
+        context.addIssue(issue);
+        result = false;
+      }
+    }
     return result;
   }
 
