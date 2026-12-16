@@ -113,6 +113,30 @@ describe("EXT_mesh_features extension validation", function () {
     expect(result.get(0).type).toEqual("FEATURE_COUNT_MISMATCH");
   });
 
+  it("detects issues in FeatureIdTextureFeatureCountMismatchForNullFeatureId", async function () {
+    const result = await validateGltf(
+      "./specs/data/gltfExtensions/meshFeatures/FeatureIdTextureFeatureCountMismatchForNullFeatureId.gltf"
+    );
+    expect(result.length).toEqual(1);
+    expect(result.get(0).type).toEqual("FEATURE_COUNT_MISMATCH");
+  });
+
+  it("detects issues in FeatureIdTextureNullFeatureIdInvalidType", async function () {
+    const result = await validateGltf(
+      "./specs/data/gltfExtensions/meshFeatures/FeatureIdTextureNullFeatureIdInvalidType.gltf"
+    );
+    expect(result.length).toEqual(1);
+    expect(result.get(0).type).toEqual("TYPE_MISMATCH");
+  });
+
+  it("detects issues in FeatureIdTextureNullFeatureIdInvalidValue", async function () {
+    const result = await validateGltf(
+      "./specs/data/gltfExtensions/meshFeatures/FeatureIdTextureNullFeatureIdInvalidValue.gltf"
+    );
+    expect(result.length).toEqual(1);
+    expect(result.get(0).type).toEqual("VALUE_NOT_IN_RANGE");
+  });
+
   it("detects issues in FeatureIdTextureSamplerInvalidFilterMode", async function () {
     const result = await validateGltf(
       "./specs/data/gltfExtensions/meshFeatures/FeatureIdTextureSamplerInvalidFilterMode.gltf"
@@ -247,6 +271,13 @@ describe("EXT_mesh_features extension validation", function () {
   it("detects no issues in ValidFeatureIdTextureUsingDefaultChannels", async function () {
     const result = await validateGltf(
       "./specs/data/gltfExtensions/meshFeatures/ValidFeatureIdTextureUsingDefaultChannels.gltf"
+    );
+    expect(result.length).toEqual(0);
+  });
+
+  it("detects no issues in ValidFeatureIdTextureWithNullFeatureId", async function () {
+    const result = await validateGltf(
+      "./specs/data/gltfExtensions/meshFeatures/ValidFeatureIdTextureWithNullFeatureId.gltf"
     );
     expect(result.length).toEqual(0);
   });
