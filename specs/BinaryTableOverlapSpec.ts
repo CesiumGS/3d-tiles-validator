@@ -21,13 +21,13 @@ describe("Binary table overlap validation", function () {
       NORMAL: { byteOffset: 12 },
     };
     const featureTableBinary = Buffer.alloc(24);
-    const message = validateFeatureTable(
+    const messages = validateFeatureTable(
       featureTableJson,
       featureTableBinary,
       1,
       featureTableSemantics
     );
-    expect(message).toBeUndefined();
+    expect(messages).toEqual([]);
   });
 
   it("rejects overlapping feature table binary properties", function () {
@@ -36,15 +36,15 @@ describe("Binary table overlap validation", function () {
       NORMAL: { byteOffset: 8 },
     };
     const featureTableBinary = Buffer.alloc(24);
-    const message = validateFeatureTable(
+    const messages = validateFeatureTable(
       featureTableJson,
       featureTableBinary,
       1,
       featureTableSemantics
     );
-    expect(message).toEqual(
-      'Feature table binary property "NORMAL" overlaps with "POSITION".'
-    );
+    expect(messages).toEqual([
+      'Feature table binary property "NORMAL" overlaps with "POSITION".',
+    ]);
   });
 
   it("accepts non-overlapping batch table binary properties", function () {
@@ -53,8 +53,8 @@ describe("Binary table overlap validation", function () {
       b: { byteOffset: 4, componentType: "UNSIGNED_BYTE", type: "SCALAR" },
     };
     const batchTableBinary = Buffer.alloc(8);
-    const message = validateBatchTable(batchTableJson, batchTableBinary, 4);
-    expect(message).toBeUndefined();
+    const messages = validateBatchTable(batchTableJson, batchTableBinary, 4);
+    expect(messages).toEqual([]);
   });
 
   it("rejects overlapping batch table binary properties", function () {
@@ -63,9 +63,9 @@ describe("Binary table overlap validation", function () {
       b: { byteOffset: 2, componentType: "UNSIGNED_BYTE", type: "SCALAR" },
     };
     const batchTableBinary = Buffer.alloc(8);
-    const message = validateBatchTable(batchTableJson, batchTableBinary, 4);
-    expect(message).toEqual(
-      'Batch table binary property "b" overlaps with "a".'
-    );
+    const messages = validateBatchTable(batchTableJson, batchTableBinary, 4);
+    expect(messages).toEqual([
+      'Batch table binary property "b" overlaps with "a".',
+    ]);
   });
 });

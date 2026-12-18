@@ -13,7 +13,7 @@ import { componentTypeToByteLength } from "./utility";
  * @param featureTableBinary - Feature table binary.
  * @param featuresLength - The number of features.
  * @param featureTableSemantics - An object containing semantic information for each feature table property, specific to the tile format.
- * @returns An error message if validation fails, otherwise undefined.
+ * @returns The error messages if validation fails, otherwise an empty array.
  *
  * @internal
  */
@@ -22,7 +22,8 @@ function validateFeatureTable(
   featureTableBinary: Buffer,
   featuresLength: number,
   featureTableSemantics: any
-): string | undefined {
+): string[] {
+  const messages: string[] = [];
   const binaryRanges: { name: string; start: number; end: number }[] = [];
   for (const name in featureTableJson) {
     if (Object.prototype.hasOwnProperty.call(featureTableJson, name)) {
@@ -32,15 +33,16 @@ function validateFeatureTable(
       const property = featureTableJson[name];
       const definition = featureTableSemantics[name];
       if (!defined(definition)) {
-        return `Invalid feature table property "${name}".`;
+        messages.push(`Invalid feature table property "${name}".`);
+        continue;
       }
       if (hasDracoProperty(featureTableJson, name)) {
         continue;
       }
 
-      const byteOffset = property.byteOffset;
+      const byteOffset = defined(property) ? property.byteOffset : undefined;
       const componentType = defaultValue(
-        property.componentType,
+        defined(property) ? property.componentType : undefined,
         definition.componentType
       );
       const componentTypeOptions = definition.componentTypeOptions;
@@ -52,36 +54,59 @@ function validateFeatureTable(
 
       if (defined(byteOffset)) {
         if (!defined(componentsLength)) {
-          return `Feature table binary property "${name}" has invalid type "${type}".`;
+          messages.push(
+            `Feature table binary property "${name}" has invalid type "${type}".`
+          );
+          continue;
         }
 
         if (!defined(componentByteLength)) {
-          return `Feate table binary property "${name}" has invalid componentType "${componentType}".`;
+          messages.push(
+            `Feature table binary property "${name}" has invalid componentType "${componentType}".`
+          );
+          continue;
         }
 
-        if (typeof byteOffset !== "number") {
-          return `Feature table binary property "${name}" byteOffset must be a number.`;
+        if (
+          typeof byteOffset !== "number" ||
+          !Number.isInteger(byteOffset) ||
+          byteOffset < 0
+        ) {
+          messages.push(
+            `Feature table binary property "${name}" byteOffset must be a non-negative integer.`
+          );
+          continue;
         }
         if (
           defined(componentTypeOptions) &&
-          defined(componentTypeOptions) &&
           componentTypeOptions.indexOf(componentType) === -1
         ) {
-          return `Feature table binary property "${name}" has invalid componentType "${componentType}".`;
+          messages.push(
+            `Feature table binary property "${name}" has invalid componentType "${componentType}".`
+          );
+          continue;
         }
         if (byteOffset % componentByteLength > 0) {
-          return `Feature table binary property "${name}" must be aligned to a ${componentByteLength}-byte boundary.`;
+          messages.push(
+            `Feature table binary property "${name}" must be aligned to a ${componentByteLength}-byte boundary.`
+          );
+          continue;
         }
         const propertyByteLength =
           componentsLength * componentByteLength * itemsLength;
         if (byteOffset + propertyByteLength > featureTableBinary.length) {
-          return `Feature table binary property "${name}" exceeds feature table binary byte length.`;
+          messages.push(
+            `Feature table binary property "${name}" exceeds feature table binary byte length.`
+          );
+          continue;
         }
         if (propertyByteLength > 0) {
           const end = byteOffset + propertyByteLength;
           for (const range of binaryRanges) {
             if (byteOffset < range.end && range.start < end) {
-              return `Feature table binary property "${name}" overlaps with "${range.name}".`;
+              messages.push(
+                `Feature table binary property "${name}" overlaps with "${range.name}".`
+              );
             }
           }
           binaryRanges.push({
@@ -92,33 +117,43 @@ function validateFeatureTable(
         }
       } else if (type === "boolean") {
         if (typeof property !== "boolean") {
-          return `Feature table property "${name}" must be a boolean.`;
+          messages.push(`Feature table property "${name}" must be a boolean.`);
         }
       } else {
         if (!defined(componentsLength)) {
-          return `Feature table binary property "${name}" has invalid type "${type}".`;
+          messages.push(
+            `Feature table binary property "${name}" has invalid type "${type}".`
+          );
+          continue;
         }
         const arrayLength = componentsLength * itemsLength;
         if (definition.global && arrayLength === 1) {
           if (typeof property !== "number") {
-            return `Feature table property "${name}" must be a number.`;
+            messages.push(`Feature table property "${name}" must be a number.`);
           }
         } else {
           if (!Array.isArray(property)) {
-            return `Feature table property "${name}" must be an array.`;
+            messages.push(`Feature table property "${name}" must be an array.`);
+            continue;
           }
           if (property.length !== arrayLength) {
-            return `Feature table property "${name}" must be an array of length ${arrayLength}.`;
+            messages.push(
+              `Feature table property "${name}" must be an array of length ${arrayLength}.`
+            );
           }
-          for (let i = 0; i < arrayLength; i++) {
+          for (let i = 0; i < property.length; i++) {
             if (typeof property[i] !== "number") {
-              return `Feature table property "${name}" array must contain numbers only.`;
+              messages.push(
+                `Feature table property "${name}" array must contain numbers only.`
+              );
+              break;
             }
           }
         }
       }
     }
   }
+  return messages;
 }
 
 function hasDracoProperty(

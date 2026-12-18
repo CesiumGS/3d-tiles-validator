@@ -114,32 +114,36 @@ export class B3dmValidator implements Validator<Buffer> {
       return false;
     }
 
-    const featureTableMessage = validateFeatureTable(
+    const featureTableMessages = validateFeatureTable(
       featureTableJson,
       featureTableBinary,
       featuresLength,
       featureTableSemantics
     );
-    if (defined(featureTableMessage)) {
+    let result = true;
+    for (const featureTableMessage of featureTableMessages) {
       const issue = ContentValidationIssues.CONTENT_JSON_INVALID(
         uri,
         featureTableMessage
       );
       context.addIssue(issue);
-      return false;
+      result = false;
     }
 
-    const batchTableMessage = validateBatchTable(
+    const batchTableMessages = validateBatchTable(
       batchTableJson,
       batchTableBinary,
       featuresLength
     );
-    if (defined(batchTableMessage)) {
+    for (const batchTableMessage of batchTableMessages) {
       const issue = ContentValidationIssues.CONTENT_JSON_INVALID(
         uri,
         batchTableMessage
       );
       context.addIssue(issue);
+      result = false;
+    }
+    if (!result) {
       return false;
     }
 

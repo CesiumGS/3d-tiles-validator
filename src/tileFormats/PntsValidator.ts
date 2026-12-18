@@ -216,13 +216,13 @@ export class PntsValidator implements Validator<Buffer> {
         */
     }
 
-    const featureTableMessage = validateFeatureTable(
+    const featureTableMessages = validateFeatureTable(
       featureTableJson,
       featureTableBinary,
       pointsLength,
       featureTableSemantics
     );
-    if (defined(featureTableMessage)) {
+    for (const featureTableMessage of featureTableMessages) {
       const issue = ContentValidationIssues.CONTENT_JSON_INVALID(
         uri,
         featureTableMessage
@@ -240,12 +240,12 @@ export class PntsValidator implements Validator<Buffer> {
       batchTableArraysLength = batchLength;
     }
 
-    const batchTableMessage = validateBatchTable(
+    const batchTableMessages = validateBatchTable(
       batchTableJson,
       batchTableBinary,
       batchTableArraysLength
     );
-    if (defined(batchTableMessage)) {
+    for (const batchTableMessage of batchTableMessages) {
       const issue = ContentValidationIssues.CONTENT_JSON_INVALID(
         uri,
         batchTableMessage
