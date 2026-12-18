@@ -49,7 +49,7 @@ export class PropertiesValidator {
     // Validate all entries of the properties dictionary
     for (const [key, value] of Object.entries(tilesetProperties)) {
       // TODO Technically, the key should be validated to be in the batch table...
-      if (PropertiesValidator.validateSingleProperties(key, value, context)) {
+      if (!PropertiesValidator.validateSingleProperties(key, value, context)) {
         result = false;
       }
     }
@@ -141,6 +141,8 @@ export class PropertiesValidator {
         context.addIssue(issue);
         result = false;
       }
+    } else {
+      result = false;
     }
     return result;
   }
