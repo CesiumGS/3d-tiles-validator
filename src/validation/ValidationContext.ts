@@ -3,10 +3,12 @@ import path from "path";
 import { defaultValue } from "3d-tiles-tools";
 
 import { ResourceResolver } from "3d-tiles-tools";
+import { Schema } from "3d-tiles-tools";
 
 import { ValidationIssue } from "./ValidationIssue";
 import { ValidationOptions } from "./ValidationOptions";
 import { ValidationResult } from "./ValidationResult";
+import { ValidatedElement } from "./ValidatedElement";
 
 /**
  * A class describing the context in which a validation takes place.
@@ -70,6 +72,13 @@ export class ValidationContext {
    */
   private _semanticMatchingSchemas: Set<any>;
 
+  /**
+   * The validation state of the metadata schema of the top-level tileset.
+   * This is set when the top-level tileset is validated, and inherited by
+   * derived contexts when external tilesets are validated.
+   */
+  private _rootTilesetSchemaState: ValidatedElement<Schema> | undefined;
+
   constructor(
     baseUri: string,
     resourceResolver: ResourceResolver,
@@ -82,6 +91,7 @@ export class ValidationContext {
     this._extensionsFound = new Set<string>();
     this._activeTilesetUris = new Set<string>();
     this._semanticMatchingSchemas = new Set<any>();
+    this._rootTilesetSchemaState = undefined;
   }
 
   /**
@@ -114,6 +124,7 @@ export class ValidationContext {
     derived._extensionsFound = new Set<string>();
     derived._activeTilesetUris = this._activeTilesetUris;
     derived._semanticMatchingSchemas = this._semanticMatchingSchemas;
+    derived._rootTilesetSchemaState = this._rootTilesetSchemaState;
     return derived;
   }
 
@@ -150,6 +161,7 @@ export class ValidationContext {
     derived._extensionsFound = new Set<string>();
     derived._activeTilesetUris = this._activeTilesetUris;
     derived._semanticMatchingSchemas = this._semanticMatchingSchemas;
+    derived._rootTilesetSchemaState = this._rootTilesetSchemaState;
     return derived;
   }
 
@@ -197,6 +209,14 @@ export class ValidationContext {
 
   getSemanticMatchingSchemas(): any[] {
     return [...this._semanticMatchingSchemas];
+  }
+
+  getRootTilesetSchemaState(): ValidatedElement<Schema> | undefined {
+    return this._rootTilesetSchemaState;
+  }
+
+  setRootTilesetSchemaState(state: ValidatedElement<Schema>) {
+    this._rootTilesetSchemaState = state;
   }
 
   getOptions(): ValidationOptions {

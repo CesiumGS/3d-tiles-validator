@@ -1,0 +1,31 @@
+{
+  "asset": {
+    "version": "1.1"
+  },
+  "geometricError": 4.0,
+  "schema": {
+    "id": "externalSchema",
+    "classes": {
+      "ExternalClass": {
+        "properties": {
+          "name": {
+            "type": "STRING"
+          }
+        }
+      }
+    }
+  },
+  "root": {
+    "refine": "REPLACE",
+    "boundingVolume": {
+      "box": [0.5, 0.5, 0.5, 0.5, 0.0, 0.0, 0.0, 0.5, 0.0, 0.0, 0.0, 0.5]
+    },
+    "geometricError": 2.0,
+    "metadata": {
+      "class": "ExternalClass",
+      "properties": {
+        "name": "Example"
+      }
+    }
+  }
+}
