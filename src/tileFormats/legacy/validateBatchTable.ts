@@ -19,6 +19,7 @@ function validateBatchTable(
   batchTableBinary: Buffer,
   featuresLength: number
 ): string | undefined {
+  const binaryRanges: { name: string; start: number; end: number }[] = [];
   for (const name in batchTableJson) {
     if (Object.prototype.hasOwnProperty.call(batchTableJson, name)) {
       if (name === "extensions" || name === "extras") {
@@ -63,6 +64,19 @@ function validateBatchTable(
           componentsLength * componentByteLength * featuresLength;
         if (byteOffset + propertyByteLength > batchTableBinary.length) {
           return `Batch table binary property "${name}" exceeds batch table binary byte length.`;
+        }
+        if (propertyByteLength > 0) {
+          const end = byteOffset + propertyByteLength;
+          for (const range of binaryRanges) {
+            if (byteOffset < range.end && range.start < end) {
+              return `Batch table binary property "${name}" overlaps with "${range.name}".`;
+            }
+          }
+          binaryRanges.push({
+            name: name,
+            start: byteOffset,
+            end: end,
+          });
         }
       } else {
         if (!Array.isArray(property)) {

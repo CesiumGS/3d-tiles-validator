@@ -23,6 +23,7 @@ function validateFeatureTable(
   featuresLength: number,
   featureTableSemantics: any
 ): string | undefined {
+  const binaryRanges: { name: string; start: number; end: number }[] = [];
   for (const name in featureTableJson) {
     if (Object.prototype.hasOwnProperty.call(featureTableJson, name)) {
       if (name === "extensions" || name === "extras") {
@@ -75,6 +76,19 @@ function validateFeatureTable(
           componentsLength * componentByteLength * itemsLength;
         if (byteOffset + propertyByteLength > featureTableBinary.length) {
           return `Feature table binary property "${name}" exceeds feature table binary byte length.`;
+        }
+        if (propertyByteLength > 0) {
+          const end = byteOffset + propertyByteLength;
+          for (const range of binaryRanges) {
+            if (byteOffset < range.end && range.start < end) {
+              return `Feature table binary property "${name}" overlaps with "${range.name}".`;
+            }
+          }
+          binaryRanges.push({
+            name: name,
+            start: byteOffset,
+            end: end,
+          });
         }
       } else if (type === "boolean") {
         if (typeof property !== "boolean") {
