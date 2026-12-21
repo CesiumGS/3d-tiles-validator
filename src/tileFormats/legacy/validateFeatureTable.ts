@@ -129,7 +129,7 @@ function hasDracoProperty(
   if (defined(extensions)) {
     const dracoExtension = extensions["3DTILES_draco_point_compression"];
     if (defined(dracoExtension)) {
-      return defined(dracoExtension.properties[propertyName]);
+      return defined(dracoExtension.properties?.[propertyName]);
     }
   }
   return false;

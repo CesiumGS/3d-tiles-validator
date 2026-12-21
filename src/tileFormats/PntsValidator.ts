@@ -262,7 +262,7 @@ function hasDracoBatchIds(featureTableJson: any) {
   if (defined(extensions)) {
     const dracoExtension = extensions["3DTILES_draco_point_compression"];
     if (defined(dracoExtension)) {
-      return defined(dracoExtension.properties.BATCH_ID);
+      return defined(dracoExtension.properties?.BATCH_ID);
     }
   }
   return false;
