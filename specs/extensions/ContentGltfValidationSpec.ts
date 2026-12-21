@@ -97,9 +97,16 @@ describe("Tileset 3DTILES_content_gltf extension validation", function () {
     expect(result.get(0).type).toEqual("EXTENSION_REQUIRED_BUT_NOT_DECLARED");
   });
 
-  it("detects issues in tileset_1_1_withContentGltfUsedButNotFound", async function () {
+  it("accepts declared 3DTILES_content_gltf when glTF content exists", async function () {
     const result = await Validators.validateTilesetFile(
       "specs/data/extensions/contentGltf/tileset_1_1_withContentGltfUsedButNotFound.json"
+    );
+    expect(result.length).toEqual(0);
+  });
+
+  it("detects 3DTILES_content_gltf declared for non-glTF content", async function () {
+    const result = await Validators.validateTilesetFile(
+      "specs/data/extensions/contentGltf/tileset_1_1_withContentGltfUsedButNotGltfContent.json"
     );
     expect(result.length).toEqual(1);
     expect(result.get(0).type).toEqual("EXTENSION_USED_BUT_NOT_FOUND");
