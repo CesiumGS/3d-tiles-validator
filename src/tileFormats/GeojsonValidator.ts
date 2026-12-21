@@ -863,10 +863,21 @@ export class GeojsonValidator implements Validator<Buffer> {
   private static validateGeometry(
     path: string,
     geometry: any,
-    context: ValidationContext
+    context: ValidationContext,
+    allowNull = false
   ): boolean {
     if (geometry === null) {
-      return true; // null geometry is allowed in Features
+      if (allowNull) {
+        return true; // null geometry is allowed in Features
+      }
+      const issue = JsonValidationIssues.TYPE_MISMATCH(
+        path,
+        "geometry",
+        "object",
+        "null"
+      );
+      context.addIssue(issue);
+      return false;
     }
 
     if (!BasicValidator.validateObject(path, "geometry", geometry, context)) {
@@ -983,7 +994,7 @@ export class GeojsonValidator implements Validator<Buffer> {
     }
 
     // Validate required properties (can be null or object)
-    if (!defined(feature.properties)) {
+    if (!("properties" in feature)) {
       const issue = JsonValidationIssues.PROPERTY_MISSING(
         path + "/properties",
         "properties"
@@ -1001,7 +1012,7 @@ export class GeojsonValidator implements Validator<Buffer> {
     }
 
     // Validate required geometry (can be null or geometry object)
-    if (!defined(feature.geometry)) {
+    if (!("geometry" in feature)) {
       const issue = JsonValidationIssues.PROPERTY_MISSING(
         path + "/geometry",
         "geometry"
@@ -1012,7 +1023,8 @@ export class GeojsonValidator implements Validator<Buffer> {
       !GeojsonValidator.validateGeometry(
         path + "/geometry",
         feature.geometry,
-        context
+        context,
+        true
       )
     ) {
       result = false;
