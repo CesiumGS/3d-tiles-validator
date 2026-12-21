@@ -367,14 +367,20 @@ export class TilesetValidator implements Validator<Tileset> {
     // only found as a tile content.
     if (tileset.asset?.version === "1.1") {
       const tilesetExtensions = tileset.extensions;
-      if (!defined(tilesetExtensions)) {
+      const tilesetContentGltfExtensionObject = defined(tilesetExtensions)
+        ? tilesetExtensions["3DTILES_content_gltf"]
+        : undefined;
+      if (
+        !defined(tilesetContentGltfExtensionObject) &&
+        !actualExtensionsUsed.has("3DTILES_content_gltf")
+      ) {
+        // In 3D Tiles 1.1, glTF content is core and does not require the
+        // extension to be declared. Suppress EXTENSION_FOUND_BUT_NOT_USED
+        // when it was only found as tile content and not declared.
+        // When the extension IS declared in extensionsUsed and glTF content
+        // exists, keep it so that the declaration is not reported as
+        // EXTENSION_USED_BUT_NOT_FOUND.
         actualExtensionsFound.delete("3DTILES_content_gltf");
-      } else {
-        const tilesetContentGltfExtensionObject =
-          tilesetExtensions["3DTILES_content_gltf"];
-        if (!defined(tilesetContentGltfExtensionObject)) {
-          actualExtensionsFound.delete("3DTILES_content_gltf");
-        }
       }
     }
 
