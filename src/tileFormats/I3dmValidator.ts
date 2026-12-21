@@ -156,6 +156,7 @@ export class I3dmValidator implements Validator<Buffer> {
       const message = `Feature table must contain a INSTANCES_LENGTH property.`;
       const issue = IoValidationIssues.JSON_PARSE_ERROR(uri, message);
       context.addIssue(issue);
+      result = false;
     }
 
     if (
